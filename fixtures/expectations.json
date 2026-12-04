@@ -1,5 +1,35 @@
 [
   {
+    "name": "long-name-p0",
+    "file": "normal.pdf",
+    "inputName": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.pdf",
+    "page": 0,
+    "expected": {
+      "description": "244-character input basename; readable thumbnail",
+      "sizes": [[612, 792]]
+    }
+  },
+  {
+    "name": "long-name-p0-again",
+    "file": "normal.pdf",
+    "inputName": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.pdf",
+    "page": 0,
+    "expected": {
+      "description": "Repeated long input name; distinct thumbnail URI",
+      "sizes": [[612, 792]]
+    }
+  },
+  {
+    "name": "unicode-name-p0",
+    "file": "normal.pdf",
+    "inputName": "日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日日.pdf",
+    "page": 0,
+    "expected": {
+      "description": "Unicode input basename; readable thumbnail",
+      "sizes": [[612, 792]]
+    }
+  },
+  {
     "name": "normal-p0",
     "file": "normal.pdf",
     "page": 0,

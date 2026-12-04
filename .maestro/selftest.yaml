@@ -7,11 +7,11 @@ appId: org.songsterq.pdfthumbnail.example
 - extendedWaitUntil:
     visible:
       id: selftest-summary
-      text: '28/28 passed'
+      text: '31/31 passed'
     timeout: 300000
 - assertVisible:
     id: selftest-summary
-    text: '28/28 passed'
+    text: '31/31 passed'
 # The summary counts all cases (including offscreen rows) after export completes.
 - assertNotVisible: '(?s).*FAIL.*'
 - takeScreenshot: selftest-summary

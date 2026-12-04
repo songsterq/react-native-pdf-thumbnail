@@ -3,8 +3,6 @@
 #import <UIKit/UIKit.h>
 #include <algorithm>
 #include <cmath>
-#include <stdint.h>
-#include <stdlib.h>
 
 @implementation PdfThumbnail {
   dispatch_queue_t _renderQueue;
@@ -38,20 +36,6 @@
     (const facebook::react::ObjCTurboModule::InitParams &)params
 {
   return std::make_shared<facebook::react::NativePdfThumbnailSpecJSI>(params);
-}
-
-- (NSString *)outputFilename:(NSString *)filePath page:(NSInteger)page
-{
-  NSString *prefix = [[[filePath componentsSeparatedByString:@"/"] lastObject]
-      stringByReplacingOccurrencesOfString:@"." withString:@"-"];
-  // Match Swift's nonnegative random Int in 0 ..< Int.max.
-  uint64_t random;
-  do {
-    arc4random_buf(&random, sizeof(random));
-    random &= (uint64_t)NSIntegerMax;
-  } while (random == (uint64_t)NSIntegerMax);
-  return [NSString stringWithFormat:@"%@-thumbnail-%ld-%llu.jpg", prefix ?: @"pdf",
-                                    (long)page, (unsigned long long)random];
 }
 
 // Both public entry points share URI validation and the document-open errors.
@@ -148,7 +132,11 @@
   }];
   NSURL *cachesDirectory = [[[NSFileManager defaultManager]
       URLsForDirectory:NSCachesDirectory inDomains:NSUserDomainMask] firstObject];
-  NSURL *outputFile = [cachesDirectory URLByAppendingPathComponent:[self outputFilename:filePath page:page]];
+  // Keep the cache basename independent of the input name, which may already
+  // be at the filesystem limit. A UUID also distinguishes repeated renders.
+  NSString *outputName = [NSString stringWithFormat:@"pdf-thumbnail-%ld-%@.jpg",
+      (long)page, NSUUID.UUID.UUIDString];
+  NSURL *outputFile = [cachesDirectory URLByAppendingPathComponent:outputName];
   NSData *data = UIImageJPEGRepresentation(image, (CGFloat)quality / 100);
   NSError *writeError = nil;
   if (!data || ![data writeToURL:outputFile options:NSDataWritingAtomic error:&writeError]) {

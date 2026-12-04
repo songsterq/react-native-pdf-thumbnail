@@ -16,7 +16,6 @@ import java.io.File
 import java.io.FileNotFoundException
 import java.io.FileOutputStream
 import java.io.IOException
-import java.util.Random
 import java.util.concurrent.Executors
 import java.util.concurrent.RejectedExecutionException
 import kotlin.math.floor
@@ -187,7 +186,9 @@ class PdfThumbnailModule(reactContext: ReactApplicationContext) :
   }
 
   private fun writeBitmap(bitmap: Bitmap, width: Int, height: Int, filePath: String, page: Int, quality: Int): WritableMap {
-    val outputFile = File.createTempFile(getOutputFilePrefix(filePath, page), ".jpg", reactApplicationContext.cacheDir)
+    // A source basename may already be at the filesystem limit. Let
+    // createTempFile add a unique suffix to a bounded, source-independent prefix.
+    val outputFile = File.createTempFile("pdf-thumbnail-$page-", ".jpg", reactApplicationContext.cacheDir)
     var completed = false
     try {
       FileOutputStream(outputFile).use { out ->
@@ -208,15 +209,6 @@ class PdfThumbnailModule(reactContext: ReactApplicationContext) :
         outputFile.delete()
       }
     }
-  }
-
-  private fun getOutputFilePrefix(filePath: String, page: Int): String {
-    val tokens = filePath.split("/")
-    val originalFilename = tokens[tokens.lastIndex]
-    val prefix = originalFilename.replace(".", "-")
-    val generator = Random()
-    val random = generator.nextInt(Integer.MAX_VALUE)
-    return "$prefix-thumbnail-$page-$random"
   }
 
   companion object {

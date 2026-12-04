@@ -26,3 +26,10 @@ stream; no page objects survive, so readers cannot repair it into a usable PDF.
 
 These files are repository test data and are excluded from the npm package by
 the package's explicit `files` allowlist.
+
+The filename cases copy `normal.pdf` to the `inputName` specified in
+`expectations.json` at runtime. They cover a 244-character ASCII basename,
+Unicode input, and rendering the same long-named input twice. The self-test
+checks that every returned cache URI is unique, including across pages and
+calls, and copies each result to verify the output is readable. Cache basenames
+are implementation details and must not grow with the input filename.
