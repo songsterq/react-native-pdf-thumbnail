@@ -13,6 +13,7 @@ type Case = {
   missingFile?: string;
   path?: string;
   absolute?: boolean;
+  inputName?: string;
   page?: number;
   all?: boolean;
   options?: GenerateOptions | number;
@@ -31,6 +32,7 @@ type Result = {
 const cases: Case[] = expectations;
 const inputDirectory = `${FS.DocumentDirectoryPath}/selftest-fixtures`;
 const exportDirectory = `${Platform.OS === 'android' ? FS.ExternalDirectoryPath : FS.DocumentDirectoryPath}/selftest`;
+const outputUris = new Set<string>();
 
 function describeError(error: unknown) {
   return {
@@ -43,6 +45,7 @@ function describeError(error: unknown) {
 }
 
 async function prepareFixtures() {
+  outputUris.clear();
   // Start clean: an old export or accidentally created missing.pdf must not pass.
   for (const directory of [inputDirectory, exportDirectory]) {
     if (await FS.exists(directory)) await FS.unlink(directory);
@@ -61,10 +64,19 @@ async function prepareFixtures() {
       await FS.copyFile(`${FS.MainBundlePath}/fixtures/${file}`, destination);
     }
   }
+  // Copy the existing PDF rather than tracking extra, unusually named fixtures.
+  for (const test of cases) {
+    if (test.inputName && test.file) {
+      const destination = `${inputDirectory}/${test.inputName}`;
+      if (!(await FS.exists(destination))) {
+        await FS.copyFile(`${inputDirectory}/${test.file}`, destination);
+      }
+    }
+  }
 }
 
 async function runCase(test: Case): Promise<Result> {
-  const localPath = `${inputDirectory}/${test.file ?? test.missingFile}`;
+  const localPath = `${inputDirectory}/${test.inputName ?? test.file ?? test.missingFile}`;
   const input =
     test.path ?? (test.absolute ? localPath : `file://${localPath}`);
   let results: ThumbnailResult[];
@@ -107,6 +119,10 @@ async function runCase(test: Case): Promise<Result> {
   try {
     const exported: string[] = [];
     for (const [index, result] of results.entries()) {
+      if (outputUris.has(result.uri)) {
+        throw new Error(`Thumbnail URI was reused: ${result.uri}`);
+      }
+      outputUris.add(result.uri);
       const destination = `${exportDirectory}/${test.name}${test.all ? `-${index}` : ''}.jpg`;
       await FS.copyFile(
         decodeURIComponent(result.uri.replace(/^file:\/\//, '')),

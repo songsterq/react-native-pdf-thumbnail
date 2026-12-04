@@ -6,9 +6,9 @@ import { PdfThumbnailErrorCodes } from '../index';
 
 const fixtures = path.resolve(__dirname, '../../fixtures');
 
-it('contains exactly 28 uniquely named executable cases', () => {
-  expect(expectations).toHaveLength(28);
-  expect(new Set(expectations.map((test) => test.name)).size).toBe(28);
+it('contains exactly 31 uniquely named executable cases', () => {
+  expect(expectations).toHaveLength(31);
+  expect(new Set(expectations.map((test) => test.name)).size).toBe(31);
 });
 
 it.each(expectations)('validates the schema and input of $name', (test) => {
@@ -20,6 +20,7 @@ it.each(expectations)('validates the schema and input of $name', (test) => {
         'missingFile',
         'path',
         'absolute',
+        'inputName',
         'page',
         'all',
         'options',
@@ -36,6 +37,10 @@ it.each(expectations)('validates the schema and input of $name', (test) => {
   if (test.file !== undefined) {
     expect(test.file).toMatch(/^[a-zA-Z0-9-]+\.pdf$/);
     expect(existsSync(path.join(fixtures, test.file))).toBe(true);
+  }
+  if ('inputName' in test) {
+    expect(test.file).toBeDefined();
+    expect(test.inputName).toMatch(/^[^/\\]+\.pdf$/);
   }
   // This is an intentionally absent input, not a bundled fixture reference.
   if (test.missingFile !== undefined) {

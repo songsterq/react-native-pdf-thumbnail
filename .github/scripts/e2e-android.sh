@@ -38,7 +38,7 @@ if run_selftest 1; then
 fi
 
 # Retry once, and only for emulator/adb infrastructure failures. Assertion
-# failures (anything other than "28/28 passed") are never retried.
+# failures (anything other than "31/31 passed") are never retried.
 if grep -rqsE 'device offline|DeviceServerDiedException|UNAVAILABLE' artifacts/android/maestro-1 artifacts/android/maestro-debug-1; then
   echo "Maestro lost the emulator connection; retrying once after it stabilises." >&2
   wait_for_stable_device
